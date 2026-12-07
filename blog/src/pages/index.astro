@@ -1,0 +1,85 @@
+---
+import Base from '../layouts/Base.astro';
+import Shelf from '../components/Shelf.astro';
+import Card from '../components/Card.astro';
+import Cover from '../components/Cover.astro';
+import Stars from '../components/Stars.astro';
+import Newsletter from '../components/Newsletter.astro';
+import { KIND, formatDate, getPosts, postUrl, url } from '../site';
+import now from '../data/now.json';
+import quotes from '../data/quotes.json';
+
+const posts = await getPosts();
+const feat = posts.find((p) => p.data.featured && (p.data.cover || p.data.art)) ?? posts[0];
+const filters = [['all', 'الكل'], ['film', 'سينما'], ['book', 'كتب'], ['idea', 'أفكار'], ['cross', 'تقاطعات']].filter(
+  ([k]) => k === 'all' || posts.some((p) => p.data.type === k)
+);
+---
+<Base current="">
+  <Shelf slot="hero" posts={posts} />
+
+  <section class="band">
+    <div class="wrap lede">
+      {feat && (
+        <a class="feat" href={postUrl(feat)}>
+          {(feat.data.cover || feat.data.art) && <div class="poster"><Cover post={feat} /></div>}
+          <div>
+            <span class="kind">{KIND[feat.data.type]} · {feat.data.featured ? 'تدوينة مختارة' : 'أحدث تدوينة'}</span>
+            <h2>{feat.data.title}</h2>
+            <span class="meta">{feat.data.by && `${feat.data.by} · `}{feat.data.year && `${feat.data.year} · `}{formatDate(feat.data.date)} <Stars n={feat.data.stars} /></span>
+            <p>{feat.data.excerpt}</p>
+          </div>
+        </a>
+      )}
+      <aside class="now">
+        <h3>على المكتب الآن</h3>
+        {now.map((n) => (
+          <div class="nowi">
+            <span class="dot" style={`background:${n.color}`}></span>
+            <div><span>{n.label}</span><b>{n.title}</b><span>{n.note}</span></div>
+            {n.progress > 0 && <div class="meter" title={`${n.progress}%`}><i style={`width:${n.progress}%`}></i></div>}
+          </div>
+        ))}
+      </aside>
+    </div>
+  </section>
+
+  <section class="band" style="padding-top:0">
+    <div class="wrap">
+      <div class="sec">
+        <h2>أحدث ما كتبت</h2>
+        <div class="tabs" role="group" aria-label="تصفية حسب القسم">
+          {filters.map(([k, l], i) => <button type="button" data-f={k} aria-pressed={i === 0 ? 'true' : 'false'}>{l}</button>)}
+        </div>
+      </div>
+      <div class="grid" id="list">{posts.map((p) => <Card post={p} />)}</div>
+    </div>
+  </section>
+
+  {quotes.length > 0 && (
+    <section class="band quotes">
+      <div class="wrap">
+        <h2>من دفتر الاقتباسات</h2>
+        <div class="qs">
+          {quotes.map((q) => (
+            <blockquote>«{q.text}»<cite>{q.post ? <a href={url(`/posts/${q.post}/`)}>{q.source}</a> : q.source}</cite></blockquote>
+          ))}
+        </div>
+      </div>
+    </section>
+  )}
+
+  <Newsletter />
+</Base>
+
+<script>
+  const btns = document.querySelectorAll<HTMLButtonElement>('[data-f]');
+  btns.forEach((b) =>
+    b.addEventListener('click', () => {
+      btns.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+      document.querySelectorAll<HTMLElement>('#list .card').forEach((c) => {
+        c.hidden = b.dataset.f !== 'all' && c.dataset.type !== b.dataset.f;
+      });
+    })
+  );
+</script>

@@ -1,0 +1,24 @@
+---
+import Base from '../layouts/Base.astro';
+import Card from '../components/Card.astro';
+import { SECTIONS, getPosts } from '../site';
+
+export function getStaticPaths() {
+  return SECTIONS.map((s) => ({ params: { section: s.slug }, props: { s } }));
+}
+const { s } = Astro.props;
+const list = (await getPosts()).filter((p) => p.data.type === s.type);
+---
+<Base title={s.title} description={s.desc} current={s.slug}>
+  <section class="band">
+    <div class="wrap">
+      <div class="sec">
+        <div>
+          <h1>{s.title}</h1>
+          <p class="note" style="margin:6px 0 0">{s.desc} · {list.length} {list.length === 1 ? 'تدوينة' : 'تدوينات'}</p>
+        </div>
+      </div>
+      {list.length ? <div class="grid">{list.map((p) => <Card post={p} />)}</div> : <p class="note">لا توجد تدوينات في هذا القسم بعد.</p>}
+    </div>
+  </section>
+</Base>

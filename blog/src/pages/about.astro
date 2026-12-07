@@ -1,0 +1,31 @@
+---
+import Base from '../layouts/Base.astro';
+import Newsletter from '../components/Newsletter.astro';
+import { SECTIONS, getPosts, url } from '../site';
+const posts = await getPosts();
+const year = new Date().getFullYear();
+const thisYear = posts.filter((p) => p.data.date.getFullYear() === year);
+const scale = [[5, 'من أعمال العمر، أعود إليه'], [4, 'يستحق إعادة المشاهدة أو القراءة'], [3, 'مرة واحدة تكفي'], [2, 'يمكن تجاوزه'], [1, 'لم يصل إليّ']] as const;
+---
+<Base title="عنّي" current="about">
+  <section class="band">
+    <div class="wrap read">
+      <article class="prose">
+        <h1 style="font-size:36px;margin-bottom:.6em">عن «هوامش»</h1>
+        <p>هذه مدونة شخصية أكتب فيها ما يبقى معي بعد الأفلام والكتب. لا أكتب مراجعات سريعة ولا قوائم «أفضل عشرة»، بل قراءات متأنية تحاول أن تفهم لماذا أثّر فيّ عمل ما.</p>
+        <p>الأقسام: {SECTIONS.map((s, i) => <>{i > 0 && '، '}<a href={url(`/${s.slug}/`)}>{s.title}</a></>)}.</p>
+        <h2>كيف أقيّم</h2>
+        <table>
+          <tbody>{scale.map(([n, t]) => <tr><td class="stars">{'★'.repeat(n)}{'☆'.repeat(5 - n)}</td><td>{t}</td></tr>)}</tbody>
+        </table>
+      </article>
+      <aside class="side">
+        <div class="box">
+          <h3>في الأرقام، {year}</h3>
+          {SECTIONS.map((s) => <p>{s.title}: {thisYear.filter((p) => p.data.type === s.type).length}</p>)}
+        </div>
+      </aside>
+    </div>
+  </section>
+  <Newsletter />
+</Base>
