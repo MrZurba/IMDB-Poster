@@ -1,5 +1,0 @@
----
-interface Props { n?: number }
-const { n } = Astro.props;
----
-{n && <span class="stars" aria-label={`${n} من 5`}>{'★'.repeat(n)}{'☆'.repeat(5 - n)}</span>}
